@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>可愛小算盤 - 國小三年級數學練習</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts 圓體字型，增加童趣與易讀性 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      background-color: #FFFDF7;
+      background-image: radial-gradient(#FDE68A 2px, transparent 2px), radial-gradient(#BAE6FD 2px, #FFFDF7 2px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+      user-select: none;
+    }
+
+    /* 自訂彈跳動畫 */
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 答錯微震動動畫 */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* 按鈕立體按壓感 */
+    .btn-3d {
+      transition: all 0.1s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 0px 0 0 rgba(0,0,0,0.15) !important;
+    }
+
+    /* 自訂捲軸（用於錯題列表） */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FEF3C7;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #F59E0B;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 text-slate-700">
+
+  <!-- 主容器卡片 -->
+  <main class="w-full max-w-2xl bg-white/95 backdrop-blur-sm rounded-3xl shadow-[0_12px_0_#FDE68A,0_20px_25px_-5px_rgba(0,0,0,0.1)] border-4 border-amber-300 overflow-hidden relative">
+    
+    <!-- 頂部裝飾列與音效開關 -->
+    <header class="bg-amber-300 px-5 py-3 flex items-center justify-between border-b-4 border-amber-400">
+      <div class="flex items-center gap-2.5">
+        <!-- 可愛小算盤 SVG 圖示 -->
+        <div class="bg-white p-1.5 rounded-2xl shadow-sm border-2 border-amber-500">
+          <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="4" width="30" height="28" rx="5" fill="#FBBF24" stroke="#B45309" stroke-width="2.5"/>
+            <rect x="6" y="7" width="24" height="22" rx="3" fill="#FEF3C7"/>
+            <!-- 橫桿 -->
+            <line x1="6" y1="13" x2="30" y2="13" stroke="#92400E" stroke-width="2"/>
+            <line x1="6" y1="19" x2="30" y2="19" stroke="#92400E" stroke-width="2"/>
+            <line x1="6" y1="25" x2="30" y2="25" stroke="#92400E" stroke-width="2"/>
+            <!-- 算珠 -->
+            <circle cx="11" cy="13" r="2.8" fill="#F43F5E"/>
+            <circle cx="17" cy="13" r="2.8" fill="#F43F5E"/>
+            <circle cx="24" cy="19" r="2.8" fill="#3B82F6"/>
+            <circle cx="12" cy="25" r="2.8" fill="#10B981"/>
+            <circle cx="18" cy="25" r="2.8" fill="#10B981"/>
+            <circle cx="24" cy="25" r="2.8" fill="#10B981"/>
+          </svg>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-black text-amber-950 tracking-wide">可愛小算盤挑戰</h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-block bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full border border-amber-400">
+          國小三年級適用
+        </span>
+        <!-- 音效開關按鈕 -->
+        <button id="soundToggleBtn" onclick="toggleSound()" title="切換音效"
+          class="bg-white hover:bg-amber-50 text-amber-800 p-2 rounded-2xl border-2 border-amber-400 shadow-sm transition active:scale-95 flex items-center gap-1 text-sm font-bold">
+          <span id="soundIcon">🔊</span>
+          <span id="soundText" class="hidden sm:inline">音效開</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 1. 開始畫面 ==================== -->
+    <section id="startScreen" class="p-6 sm:p-10 text-center flex flex-col items-center animate-pop">
+      <!-- 可愛角色插畫 (SVG) -->
+      <div class="w-32 h-32 sm:w-36 sm:h-36 mb-4 bg-sky-100 rounded-full border-4 border-sky-300 flex items-center justify-center shadow-inner relative">
+        <span class="text-6xl sm:text-7xl">🐻</span>
+        <span class="absolute -bottom-1 -right-1 text-3xl bg-white rounded-full p-1 border-2 border-amber-300 shadow">🧮</span>
+      </div>
+
+      <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">準備好腦力大考驗了嗎？</h2>
+      <p class="text-slate-600 text-base sm:text-lg mb-6 max-w-md leading-relaxed">
+        總共有 <span class="font-bold text-rose-500 text-xl">30</span> 道四則運算題目！<br>
+        可使用<strong>電腦鍵盤</strong>輸入數字按 <kbd class="px-2 py-0.5 bg-slate-100 border-2 border-slate-300 rounded-lg text-sm font-bold">Enter</kbd> 送出，也可以直接用<strong>滑鼠點擊</strong>畫面按鈕喔！
+      </p>
+
+      <!-- 題型說明小卡 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full max-w-lg mb-8">
+        <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-2.5">
+          <div class="text-rose-500 font-black text-lg">➕ 加法</div>
+          <div class="text-xs text-slate-500 font-medium">二、三位數計算</div>
+        </div>
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-2.5">
+          <div class="text-sky-500 font-black text-lg">➖ 減法</div>
+          <div class="text-xs text-slate-500 font-medium">含進退位練習</div>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-2.5">
+          <div class="text-emerald-500 font-black text-lg">✖️ 乘法</div>
+          <div class="text-xs text-slate-500 font-medium">九九與二位數乘</div>
+        </div>
+        <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-2.5">
+          <div class="text-purple-500 font-black text-lg">➗ 除法</div>
+          <div class="text-xs text-slate-500 font-medium">基礎整除運算</div>
+        </div>
+      </div>
+
+      <button onclick="startQuiz()"
+        class="btn-3d w-full sm:w-auto px-12 py-4 bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white text-2xl font-black rounded-2xl shadow-[0_6px_0_#059669] border-2 border-emerald-600 flex items-center justify-center gap-3 cursor-pointer">
+        <span>🚀 開始測驗</span>
+      </button>
+    </section>
+
+    <!-- ==================== 2. 測驗進行畫面 ==================== -->
+    <section id="quizScreen" class="hidden p-4 sm:p-6">
+      
+      <!-- 頂部狀態儀表板 -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-4">
+        <!-- 題號進度 -->
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-2.5 sm:p-3 text-center">
+          <div class="text-xs sm:text-sm font-bold text-sky-600 mb-0.5">📝 題目進度</div>
+          <div class="text-lg sm:text-2xl font-black text-sky-900">
+            <span id="currentQNum">1</span> <span class="text-sm sm:text-base font-bold text-sky-500">/ 30</span>
+          </div>
+        </div>
+
+        <!-- 即時計時器 -->
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5 sm:p-3 text-center">
+          <div class="text-xs sm:text-sm font-bold text-amber-600 mb-0.5">⏱️ 花費時間</div>
+          <div id="timerDisplay" class="text-lg sm:text-2xl font-black text-amber-900 tracking-wider">00:00</div>
+        </div>
+
+        <!-- 目前得分 -->
+        <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-2.5 sm:p-3 text-center">
+          <div class="text-xs sm:text-sm font-bold text-rose-600 mb-0.5">⭐ 目前得分</div>
+          <div class="text-lg sm:text-2xl font-black text-rose-900">
+            <span id="scoreDisplay">0</span> <span class="text-xs sm:text-sm font-bold text-rose-500">分</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="w-full bg-slate-100 h-3 rounded-full mb-5 overflow-hidden border border-slate-200">
+        <div id="progressBar" class="bg-gradient-to-r from-amber-400 to-rose-400 h-full rounded-full transition-all duration-300" style="width: 3.33%"></div>
+      </div>
+
+      <!-- 題目與作答顯示區 -->
+      <div id="questionCard" class="bg-gradient-to-b from-indigo-50/70 to-sky-50/70 border-4 border-sky-200 rounded-3xl p-5 sm:p-7 mb-5 text-center relative overflow-hidden">
+        <!-- 題型小標籤 -->
+        <span id="questionTypeBadge" class="inline-block bg-white text-sky-600 text-xs font-bold px-3 py-1 rounded-full border border-sky-200 mb-3 shadow-sm">
+          加法練習
+        </span>
+
+        <!-- 算式主體 -->
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 my-2">
+          <span id="num1Text" class="text-4xl sm:text-6xl font-black text-slate-800 tracking-tight">48</span>
+          <span id="operatorText" class="text-3xl sm:text-5xl font-black text-rose-500">+</span>
+          <span id="num2Text" class="text-4xl sm:text-6xl font-black text-slate-800 tracking-tight">35</span>
+          <span class="text-3xl sm:text-5xl font-black text-slate-400">=</span>
+          
+          <!-- 答案輸入框（視覺呈現，同時支援實體鍵盤與虛擬鍵盤） -->
+          <div id="answerBox" class="min-w-[110px] sm:min-w-[140px] h-16 sm:h-20 bg-white border-4 border-amber-400 rounded-2xl flex items-center justify-center px-4 shadow-inner">
+            <span id="userAnswerText" class="text-4xl sm:text-5xl font-black text-indigo-600 tracking-wider">?</span>
+          </div>
+        </div>
+
+        <!-- 即時回饋覆蓋層 (答對/答錯時彈出) -->
+        <div id="feedbackOverlay" class="hidden absolute inset-0 bg-white/95 backdrop-blur-xs flex flex-col items-center justify-center p-4 z-10 animate-pop">
+          <div id="feedbackEmoji" class="text-5xl sm:text-6xl mb-2">🎉</div>
+          <div id="feedbackTitle" class="text-2xl sm:text-3xl font-black text-emerald-600 mb-1">答對了！太棒了！</div>
+          <div id="feedbackSub" class="text-base sm:text-lg font-bold text-slate-600"></div>
+        </div>
+      </div>
+
+      <!-- 可愛虛擬數字鍵盤 (方便滑鼠點擊或平板觸控) -->
+      <div class="max-w-md mx-auto">
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <button onclick="appendDigit('7')" class="btn-3d bg-white hover:bg-amber-50 text-slate-800 text-2xl sm:text-3xl font-black py-3 sm:py-3.5 rounded-2xl border-2 border-slate-200 shadow-[0_4px_0_#CBD5E1]">7</button>
+          <button onclick="appendDigit('8')" class="btn-3d bg-white hover:bg-amber-50 text-slate-800 text-2xl sm:text-3xl font-black py-3 sm:py-3.5 rounded-2xl border-2 border-slate-200 shadow-[0_4px_0_#CBD5E1]">8</button>
+          <button onclick="appendDigit('9')" class="btn-3d bg-white hover:bg-amber-50 text-slate-800 text-2xl sm:text-3xl font-black py-3 sm:py-3.5 rounded-2xl border-2 border-slate-200 shadow-[0_4px_0_#CBD5E1]">9</button>
+          
+          <button onclick="appendDigit('4')" class="btn-3d bg-white hover:bg-amber-50 text-slate-800 text-2xl sm:text-3xl font-black py-3 sm:py-3.5 rounded-2xl border-2 border-slate-200 shadow-[0_4px_0_#CBD5E1]">4</button>
+          <button onclick="appendDigit('5')" class="btn-3d bg-white hover:bg-amber-50 text-slate-800 text-2xl sm:text-3xl font-black py-3 sm:py-3.5 rounded-2xl border-2 border-slate-200 shadow-[0_4px_0_#CBD5E1]">5</button>
+          <button onclick="appendDigit('6')" class="btn-3d bg-white hover:bg-amber-50 text-slate-800 text-2xl sm:text-3xl font-black py-3 sm:py-3.5 rounded-2xl border-2 border-slate-200 shadow-[0_4px_0_#CBD5E1]">6</button>
+          
+          <button onclick="appendDigit('1')" class="btn-3d bg-white hover:bg-amber-50 text-slate-800 text-2xl sm:text-3xl font-black py-3 sm:py-3.5 rounded-2xl border-2 border-slate-200 shadow-[0_4px_0_#CBD5E1]">1</button>
+          <button onclick="appendDigit('2')" class="btn-3d bg-white hover:bg-amber-50 text-slate-800 text-2xl sm:text-3xl font-black py-3 sm:py-3.5 rounded-2xl border-2 border-slate-200 shadow-[0_4px_0_#CBD5E1]">2</button>
+          <button onclick="appendDigit('3')" class="btn-3d bg-white hover:bg-amber-50 text-slate-800 text-2xl sm:text-3xl font-black py-3 sm:py-3.5 rounded-2xl border-2 border-slate-200 shadow-[0_4px_0_#CBD5E1]">3</button>
+          
+          <!-- 清除按鈕 -->
+          <button onclick="clearInput()" class="btn-3d bg-rose-100 hover:bg-rose-200 text-rose-700 text-lg sm:text-xl font-black py-3 sm:py-3.5 rounded-2xl border-2 border-rose-300 shadow-[0_4px_0_#FDA4AF]">
+            ⌫ 清除
+          </button>
+          <!-- 數字 0 -->
+          <button onclick="appendDigit('0')" class="btn-3d bg-white hover:bg-amber-50 text-slate-800 text-2xl sm:text-3xl font-black py-3 sm:py-3.5 rounded-2xl border-2 border-slate-200 shadow-[0_4px_0_#CBD5E1]">0</button>
+          <!-- 送出按鈕 -->
+          <button id="submitBtn" onclick="submitAnswer()" class="btn-3d bg-emerald-400 hover:bg-emerald-500 text-white text-lg sm:text-xl font-black py-3 sm:py-3.5 rounded-2xl border-2 border-emerald-600 shadow-[0_4px_0_#059669]">
+            ✔ 送出
+          </button>
+        </div>
+        <p class="text-center text-xs text-slate-400 mt-3 font-medium">
+          💡 小提示：也可以直接按鍵盤數字鍵，按 Enter 送出答案！
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 結算畫面 ==================== -->
+    <section id="resultScreen" class="hidden p-6 sm:p-8 text-center animate-pop">
+      <div id="resultBadgeEmoji" class="text-6xl sm:text-7xl mb-2">🏆</div>
+      <h2 id="resultTitle" class="text-2xl sm:text-3xl font-black text-amber-600 mb-1">太厲害了！小算盤大師！</h2>
+      <p id="resultSubtitle" class="text-slate-500 font-bold mb-6">你已經完成了全部 30 題挑戰！</p>
+
+      <!-- 成績統計三格卡片 -->
+      <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3 sm:p-4">
+          <div class="text-xs sm:text-sm font-bold text-rose-500 mb-1">總得分</div>
+          <div class="text-2xl sm:text-4xl font-black text-rose-600"><span id="finalScore">100</span><span class="text-sm">分</span></div>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 sm:p-4">
+          <div class="text-xs sm:text-sm font-bold text-emerald-600 mb-1">答對題數</div>
+          <div class="text-2xl sm:text-4xl font-black text-emerald-700"><span id="finalCorrect">30</span><span class="text-sm">/30</span></div>
+        </div>
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 sm:p-4">
+          <div class="text-xs sm:text-sm font-bold text-sky-600 mb-1">總花費時間</div>
+          <div id="finalTime" class="text-xl sm:text-3xl font-black text-sky-700 mt-1">01:25</div>
+        </div>
+      </div>
+
+      <!-- 錯題檢討區塊 -->
+      <div id="wrongListContainer" class="mb-6 text-left">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-black text-slate-700 text-base sm:text-lg flex items-center gap-1.5">
+            <span>📋 錯題檢討清單</span>
+            <span id="wrongCountBadge" class="bg-rose-100 text-rose-600 text-xs px-2.5 py-0.5 rounded-full font-bold">0 題</span>
+          </h3>
+        </div>
+        
+        <!-- 錯題滾動列表 -->
+        <div id="wrongList" class="max-h-52 overflow-y-auto bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 space-y-2">
+          <!-- 動態產生錯題項目 -->
+        </div>
+      </div>
+
+      <!-- 再玩一次按鈕 -->
+      <button onclick="startQuiz()"
+        class="btn-3d w-full sm:w-auto px-10 py-4 bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-amber-950 text-xl font-black rounded-2xl shadow-[0_6px_0_#D97706] border-2 border-amber-600 inline-flex items-center justify-center gap-2 cursor-pointer">
+        <span>🔄 再挑戰一次</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- 頁尾版權/用途說明 -->
+  <footer class="mt-4 text-center text-xs text-slate-400 font-medium">
+    國小三年級數學互動練習小工具 • 支援鍵盤與滑鼠作答
+  </footer>
+
+  <script>
+    // ==================== 狀態與全域變數 ====================
+    const TOTAL_QUESTIONS = 30;
+    let questions = [];
+    let currentIndex = 0;
+    let currentInput = '';
+    let correctCount = 0;
+    let wrongRecords = [];
+    
+    // 計時器變數
+    let timerInterval = null;
+    let elapsedSeconds = 0;
+    
+    // 狀態鎖定（防止回饋動畫期間重複送出）
+    let isProcessingFeedback = false;
+    
+    // 音效開關
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // ==================== Web Audio API 音效產生器 ====================
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type, duration, startTimeOffset = 0, volume = 0.15) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + startTimeOffset);
+        
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime + startTimeOffset);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + startTimeOffset + duration);
+        
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.start(audioCtx.currentTime + startTimeOffset);
+        osc.stop(audioCtx.currentTime + startTimeOffset + duration);
+      } catch (e) {
+        // 忽略瀏覽器音訊限制錯誤
+      }
+    }
+
+    // 按鍵音
+    function playClickSound() {
+      playTone(600, 'sine', 0.06, 0, 0.08);
+    }
+
+    // 答對音效（清脆上揚雙音）
+    function playCorrectSound() {
+      playTone(523.25, 'triangle', 0.12, 0, 0.2);    // C5
+      playTone(659.25, 'triangle', 0.25, 0.09, 0.22); // E5
+    }
+
+    // 答錯音效（溫和低音提示）
+    function playWrongSound() {
+      playTone(300, 'sine', 0.18, 0, 0.18);
+      playTone(240, 'sine', 0.28, 0.14, 0.18);
+    }
+
+    // 過關歡呼音效
+    function playFinishSound() {
+      playTone(523.25, 'triangle', 0.15, 0, 0.2);    // C5
+      playTone(659.25, 'triangle', 0.15, 0.12, 0.2); // E5
+      playTone(783.99, 'triangle', 0.15, 0.24, 0.2); // G5
+      playTone(1046.50, 'triangle', 0.4, 0.36, 0.25); // C6
+    }
+
+    // 切換靜音狀態
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById('soundIcon');
+      const text = document.getElementById('soundText');
+      if (soundEnabled) {
+        icon.textContent = '🔊';
+        text.textContent = '音效開';
+        playClickSound();
+      } else {
+        icon.textContent = '🔇';
+        text.textContent = '已靜音';
+      }
+    }
+
+    // ==================== 國小三年級題庫生成邏輯 ====================
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateSingleQuestion() {
+      // 隨機決定題型：0=加法, 1=減法, 2=乘法, 3=除法
+      const type = randInt(0, 3);
+      let num1, num2, operator, answer, label;
+
+      if (type === 0) {
+        // 【加法】：70% 二位數加減(含進位)，30% 簡單三位數加二位數(不進位或簡單進位)
+        label = '加法練習';
+        operator = '+';
+        if (Math.random() < 0.7) {
+          num1 = randInt(15, 89);
+          num2 = randInt(12, 89);
+        } else {
+          num1 = randInt(1, 5) * 100 + randInt(10, 45); // 如 120, 235
+          num2 = randInt(12, 54);
+        }
+        answer = num1 + num2;
+      } 
+      else if (type === 1) {
+        // 【減法】：二位數減二位數（含退位），或簡單三位數減二位數
+        label = '減法練習';
+        operator = '-';
+        if (Math.random() < 0.75) {
+          num1 = randInt(32, 98);
+          num2 = randInt(12, num1 - 5); // 確保正數且不會太小
+        } else {
+          num1 = randInt(120, 280);
+          num2 = randInt(15, 75);
+        }
+        answer = num1 - num2;
+      } 
+      else if (type === 2) {
+        // 【乘法】：60% 九九乘法表進階 (3~9)，40% 二位數乘以一位數 (如 15×4, 23×3)
+        label = '乘法練習';
+        operator = '×';
+        if (Math.random() < 0.6) {
+          num1 = randInt(3, 9);
+          num2 = randInt(4, 9);
+        } else {
+          num1 = randInt(11, 35);
+          num2 = randInt(2, 5);
+        }
+        answer = num1 * num2;
+      } 
+      else {
+        // 【除法】：基礎整除除法（九九乘法反推 或 簡單二位數除以一位數整除）
+        label = '除法練習';
+        operator = '÷';
+        if (Math.random() < 0.7) {
+          // 九九乘法表範圍整除 (如 56 ÷ 7 = 8)
+          const divisor = randInt(3, 9);
+          const quotient = randInt(3, 9);
+          num1 = divisor * quotient;
+          num2 = divisor;
+          answer = quotient;
+        } else {
+          // 簡單二位數除以一位數整除 (如 84 ÷ 4 = 21, 60 ÷ 3 = 20)
+          const divisor = randInt(2, 5);
+          const quotient = randInt(11, 24);
+          num1 = divisor * quotient;
+          num2 = divisor;
+          answer = quotient;
+        }
+      }
+
+      return { num1, num2, operator, answer, label };
+    }
+
+    function generateAllQuestions() {
+      const list = [];
+      let prevSignature = '';
+      while (list.length < TOTAL_QUESTIONS) {
+        const q = generateSingleQuestion();
+        const sig = `${q.num1}${q.operator}${q.num2}`;
+        // 避免連續兩題完全一模一樣
+        if (sig !== prevSignature) {
+          list.push(q);
+          prevSignature = sig;
+        }
+      }
+      return list;
+    }
+
+    // ==================== 測驗流程控制 ====================
+    function startQuiz() {
+      initAudio();
+      playClickSound();
+
+      // 重置狀態
+      questions = generateAllQuestions();
+      currentIndex = 0;
+      currentInput = '';
+      correctCount = 0;
+      wrongRecords = [];
+      elapsedSeconds = 0;
+      isProcessingFeedback = false;
+
+      // 切換畫面顯示
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+
+      // 更新頂部數據並啟動計時器
+      updateScoreUI();
+      updateTimerUI();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        updateTimerUI();
+      }, 1000);
+
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      const q = questions[currentIndex];
+      currentInput = '';
+      
+      // 隱藏回饋遮罩
+      document.getElementById('feedbackOverlay').classList.add('hidden');
+      
+      // 更新題號與進度條
+      document.getElementById('currentQNum').textContent = currentIndex + 1;
+      const progressPercent = ((currentIndex + 1) / TOTAL_QUESTIONS) * 100;
+      document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+      // 更新算式內容
+      document.getElementById('questionTypeBadge').textContent = q.label;
+      document.getElementById('num1Text').textContent = q.num1;
+      document.getElementById('operatorText').textContent = q.operator;
+      document.getElementById('num2Text').textContent = q.num2;
+      
+      updateAnswerBoxUI();
+    }
+
+    // ==================== 輸入與按鍵操作 ====================
+    function appendDigit(digit) {
+      if (isProcessingFeedback) return;
+      // 限制最多輸入 4 位數，避免誤按過長
+      if (currentInput.length >= 4) return;
+      
+      playClickSound();
+      if (currentInput === '0') {
+        currentInput = digit;
+      } else {
+        currentInput += digit;
+      }
+      updateAnswerBoxUI();
+    }
+
+    function clearInput() {
+      if (isProcessingFeedback) return;
+      if (currentInput.length > 0) {
+        playClickSound();
+        currentInput = currentInput.slice(0, -1);
+        updateAnswerBoxUI();
+      }
+    }
+
+    function updateAnswerBoxUI() {
+      const textEl = document.getElementById('userAnswerText');
+      const boxEl = document.getElementById('answerBox');
+      if (currentInput === '') {
+        textEl.textContent = '?';
+        textEl.classList.remove('text-indigo-600');
+        textEl.classList.add('text-slate-300');
+        boxEl.classList.remove('border-indigo-500');
+        boxEl.classList.add('border-amber-400');
+      } else {
+        textEl.textContent = currentInput;
+        textEl.classList.remove('text-slate-300');
+        textEl.classList.add('text-indigo-600');
+        boxEl.classList.remove('border-amber-400');
+        boxEl.classList.add('border-indigo-500');
+      }
+    }
+
+    // ==================== 對答案與回饋動畫 ====================
+    function submitAnswer() {
+      if (isProcessingFeedback) return;
+      
+      // 若尚未輸入任何數字，輕微震動提醒
+      if (currentInput === '') {
+        const boxEl = document.getElementById('answerBox');
+        boxEl.classList.remove('animate-shake');
+        void boxEl.offsetWidth; // 觸發重繪
+        boxEl.classList.add('animate-shake');
+        return;
+      }
+
+      isProcessingFeedback = true;
+      const q = questions[currentIndex];
+      const userAns = parseInt(currentInput, 10);
+      const isCorrect = (userAns === q.answer);
+
+      const overlay = document.getElementById('feedbackOverlay');
+      const emojiEl = document.getElementById('feedbackEmoji');
+      const titleEl = document.getElementById('feedbackTitle');
+      const subEl = document.getElementById('feedbackSub');
+
+      overlay.classList.remove('hidden');
+
+      if (isCorrect) {
+        correctCount++;
+        updateScoreUI();
+        playCorrectSound();
+
+        const praises = ['答對了！🎉', '太棒了！🌟', '好厲害！👏', '完全正確！✨', '算得真快！🚀'];
+        emojiEl.textContent = ['🎉', '🌟', '🥳', '🐻'][randInt(0, 3)];
+        titleEl.textContent = praises[randInt(0, praises.length - 1)];
+        titleEl.className = 'text-2xl sm:text-3xl font-black text-emerald-600 mb-1';
+        subEl.textContent = `${q.num1} ${q.operator} ${q.num2} = ${q.answer}`;
+      } else {
+        playWrongSound();
+        wrongRecords.push({
+          index: currentIndex + 1,
+          questionStr: `${q.num1} ${q.operator} ${q.num2}`,
+          userAns: userAns,
+          correctAns: q.answer
+        });
+
+        emojiEl.textContent = '💡';
+        titleEl.textContent = '再接再厲！加油！';
+        titleEl.className = 'text-2xl sm:text-3xl font-black text-rose-500 mb-1';
+        subEl.innerHTML = `正確答案是 <span class="text-emerald-600 font-black text-2xl underline decoration-wavy">${q.answer}</span>（你填了 ${userAns}）`;
+      }
+
+      // 短暫停留後進入下一題或結算（答對停留 0.85 秒，答錯停留 1.35 秒讓小朋友看清楚正解）
+      const delay = isCorrect ? 850 : 1350;
+      setTimeout(() => {
+        currentIndex++;
+        isProcessingFeedback = false;
+        if (currentIndex < TOTAL_QUESTIONS) {
+          renderCurrentQuestion();
+        } else {
+          finishQuiz();
+        }
+      }, delay);
+    }
+
+    // ==================== 計時與計分顯示更新 ====================
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timerDisplay').textContent = formatTime(elapsedSeconds);
+    }
+
+    function calculateScore() {
+      // 換算 100 分制（四捨五入取整數）
+      return Math.round((correctCount / TOTAL_QUESTIONS) * 100);
+    }
+
+    function updateScoreUI() {
+      document.getElementById('scoreDisplay').textContent = calculateScore();
+    }
+
+    // ==================== 結算畫面處理 ====================
+    function finishQuiz() {
+      clearInterval(timerInterval);
+      playFinishSound();
+
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+
+      const finalScore = calculateScore();
+      document.getElementById('finalScore').textContent = finalScore;
+      document.getElementById('finalCorrect').textContent = correctCount;
+      document.getElementById('finalTime').textContent = formatTime(elapsedSeconds);
+
+      // 根據分數顯示可愛評語
+      const badgeEl = document.getElementById('resultBadgeEmoji');
+      const titleEl = document.getElementById('resultTitle');
+      const subEl = document.getElementById('resultSubtitle');
+
+      if (finalScore === 100) {
+        badgeEl.textContent = '👑';
+        titleEl.textContent = '太神啦！滿分小算盤大師！';
+        titleEl.className = 'text-2xl sm:text-3xl font-black text-amber-500 mb-1';
+        subEl.textContent = '30 題全部答對，你是班上的算術小天才！';
+      } else if (finalScore >= 85) {
+        badgeEl.textContent = '🏆';
+        titleEl.textContent = '超級厲害！算術小達人！';
+        titleEl.className = 'text-2xl sm:text-3xl font-black text-emerald-600 mb-1';
+        subEl.textContent = '表現非常優秀，只差一點點就滿分囉！';
+      } else if (finalScore >= 60) {
+        badgeEl.textContent = '🌟';
+        titleEl.textContent = '表現不錯！繼續保持喔！';
+        titleEl.className = 'text-2xl sm:text-3xl font-black text-sky-600 mb-1';
+        subEl.textContent = '看看下面的錯題檢討，下次一定會更進步！';
+      } else {
+        badgeEl.textContent = '💪';
+        titleEl.textContent = '勇敢挑戰！再練習一下會更好！';
+        titleEl.className = 'text-2xl sm:text-3xl font-black text-rose-500 mb-1';
+        subEl.textContent = '慢慢算、不著急，把錯題看清楚再挑戰一次吧！';
+      }
+
+      // 渲染錯題檢討清單
+      const wrongListEl = document.getElementById('wrongList');
+      const wrongCountBadge = document.getElementById('wrongCountBadge');
+      wrongCountBadge.textContent = `${wrongRecords.length} 題`;
+      wrongListEl.innerHTML = '';
+
+      if (wrongRecords.length === 0) {
+        wrongListEl.innerHTML = `
+          <div class="text-center py-6 text-emerald-600 font-bold flex flex-col items-center">
+            <span class="text-3xl mb-1">🎈</span>
+            <span>太棒了！沒有任何錯題，完美過關！</span>
+          </div>
+        `;
+      } else {
+        wrongRecords.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 shadow-xs text-sm sm:text-base';
+          row.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="bg-slate-100 text-slate-500 text-xs font-bold px-2 py-0.5 rounded-md">第${item.index}題</span>
+              <span class="font-black text-slate-800 text-base sm:text-lg">${item.questionStr} = ?</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-rose-500 font-bold line-through">你的答案: ${item.userAns}</span>
+              <span class="bg-emerald-100 text-emerald-700 font-black px-2.5 py-0.5 rounded-lg">正解: ${item.correctAns}</span>
+            </div>
+          `;
+          wrongListEl.appendChild(row);
+        });
+      }
+    }
+
+    // ==================== 實體鍵盤事件監聽 ====================
+    document.addEventListener('keydown', (e) => {
+      // 僅在測驗畫面顯示時作用
+      if (document.getElementById('quizScreen').classList.contains('hidden')) {
+        // 若在開始或結束畫面按 Enter，可直接開始測驗
+        if (e.key === 'Enter') {
+          startQuiz();
+        }
+        return;
+      }
+
+      if (e.key >= '0' && e.key <= '9') {
+        e.preventDefault();
+        appendDigit(e.key);
+      } else if (e.key === 'Backspace' || e.key === 'Delete') {
+        e.preventDefault();
+        clearInput();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        submitAnswer();
+      }
+    });
+  </script>
+</body>
+</html>
